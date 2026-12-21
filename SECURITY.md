@@ -16,3 +16,4 @@ Written 21 Dec 2026. Update when exposure changes (new endpoint, integration, da
 ## Gate results (each release)
 | Date | Commit | Code review | Security review | Secrets scan | Static analysis | Dependencies | Container | Live scan | Notes |
 |---|---|---|---|---|---|---|---|---|---|
+| 21 Dec 2026 | 32c402b | /code-review: 5 important, all fixed | /security-review: no findings at confidence 8+ | manual: no keys in repo, .gitignore set | not run (Semgrep "vet first") | none (no packages) | n/a | not run (ZAP "vet first") | rate limit gap in UNVERIFIED row 3 |

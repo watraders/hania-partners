@@ -13,25 +13,26 @@ Single spec for this repo. Follows builder-foundation v1.16.
 
 ## 2. Architecture
 - `site/`: static pages (index, builder, marketing, terms) and `send.js`.
-- `worker/worker.js`: one Cloudflare Worker "hania-partners" (GloboSmart Services account, free plan).
+- `worker/worker.js` (entry, default export only) + `worker/lib.js` (all logic, tested): one Cloudflare Worker "hania-partners" (GloboSmart Services account, free plan).
   - `GET /...` serves `site/` files from this public repo on raw.githubusercontent.com, 300 s cache.
   - `POST /api/apply` saves the form to Hania collection 7fbbaaed (Partner applications) using Worker secret `HANIA_KEY`.
 - Hania stores any URL tags on a new workspace once, at signup (Hania code `internal/web/handlers/signup_attribution.go`, read-only, commit ea2cd6d).
 
 ### 2a. Contracts ("Done means")
 1. Unticked terms on builder/marketing: API returns 400 `terms_required`, nothing saved.
-2. Ticked: item saved with `terms_accepted: true`, `terms_version: "1.0"`.
+2. Ticked: item saved with `terms_accepted: true`, `terms_version: "1.0"` (set by the server).
 3. Honeypot filled: 200, nothing saved.
 4. Paths with `..` or odd characters, and missing pages: 404.
 5. Long fields are cut to their limits.
 6. Result-page Sign up button opens `https://hania.ai/console/?plan=free&utm_source=partners&utm_medium=partner-site&utm_campaign=<door>`.
-7. If the visitor arrived with `?ref=CODE` (a valid code), the Sign up button carries `ref=CODE` too.
+7. If the visitor arrived with `?ref=CODE` (a valid code), the Sign up button carries `ref=CODE` too, including after clicking between the site's pages.
 8. Personal link for an approved partner: `https://hania.ai/console/?plan=free&ref=CODE`. CODE is 3-32 chars, `a-z 0-9 -`, stored in the collection field `partner_code`.
 9. Live: all pages load at 390 px and 1280 px width.
 
 ### 2b. One pattern per area
 - One signup-link builder (`haniaSignup` in `site/send.js`), used by every Sign up button.
 - One form sender (`haniaSend`).
+- One ref keeper (`haniaKeepRef`) carries a valid `?ref` across the site's own pages.
 
 ### 2c. Decisions
 | Date | Decision | Why |
