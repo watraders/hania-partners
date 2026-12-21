@@ -1,0 +1,15 @@
+# Secrets: never in git
+.env*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# Local data and logs
+*.log
+.DS_Store

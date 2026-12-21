@@ -1,0 +1,18 @@
+## Negative control, 21 Dec 2026
+Server terms check removed on purpose (worker.js line with terms_required), expect ONLY test 1 to fail:
+ok 1 - 6. Sign up link carries the partner-site tags
+ok 2 - 7. a valid ?ref code is passed through, a bad one is dropped
+ok 3 - 6b. every page uses haniaSignup, no old ref=partners- links left
+not ok 4 - 1. unticked terms are rejected and nothing is saved
+ok 5 - 2. ticked terms save terms_accepted and version
+ok 6 - 3. honeypot returns ok and saves nothing
+ok 7 - 4. bad paths and missing pages return 404
+ok 8 - 4b. pages come from this repo's main branch, site folder
+ok 9 - 5. long fields are cut to size
+ok 10 - 8. personal link uses a valid partner code only
+ok 11 - api route answers CORS preflight
+# pass 10
+# fail 1
+Restored. Re-run:
+# pass 11
+# fail 0
