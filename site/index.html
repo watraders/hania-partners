@@ -280,7 +280,7 @@ footer{padding-block:2rem;color:var(--muted);font-size:.85rem;border-top:1px sol
       <b>Thanks. We've got it.</b>
       <p>While you wait, see Hania for yourself:</p>
       <ol><li>Sign up free. No card needed.</li><li>Build one agent for the job you described.</li><li>Tell us on WhatsApp what worked and what didn't.</li></ol>
-      <div class="cta"><a class="btn" href="https://hania.ai/console/?plan=free&ref=partners-company" target="_blank" rel="noopener">Sign up free</a><a class="btn ghost" href="https://wa.me/923018454450?text=I%20tried%20Hania.%20Here%20is%20my%20feedback%3A" target="_blank" rel="noopener">Send feedback on WhatsApp</a></div>
+      <div class="cta"><a class="btn" id="csignup" href="https://hania.ai/console/?plan=free&utm_source=partners&utm_medium=partner-site&utm_campaign=company" target="_blank" rel="noopener">Sign up free</a><a class="btn ghost" href="https://wa.me/923018454450?text=I%20tried%20Hania.%20Here%20is%20my%20feedback%3A" target="_blank" rel="noopener">Send feedback on WhatsApp</a></div>
     </div>
   </div>
 </section>
@@ -299,6 +299,7 @@ footer{padding-block:2rem;color:var(--muted);font-size:.85rem;border-top:1px sol
 </div></footer>
 
 <script src="send.js"></script>
+<script>(function(a){if(a&&window.haniaSignup)a.href=haniaSignup('company');})(document.getElementById('csignup'));</script>
 <script>
 document.getElementById('cf').onsubmit=function(e){e.preventDefault();
  var er=document.getElementById('cerr'),nm=document.getElementById('cname').value.trim(),em=document.getElementById('cemail').value.trim();

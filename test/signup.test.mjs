@@ -1,0 +1,30 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const SEND = readFileSync(new URL("../site/send.js", import.meta.url), "utf8");
+function load(search) {
+  const window = {};
+  vm.runInNewContext(SEND, { window, location: { search }, URLSearchParams, document: { referrer: "" }, fetch: () => Promise.resolve() });
+  return window;
+}
+
+test("6. Sign up link carries the partner-site tags", () => {
+  const w = load("");
+  assert.equal(typeof w.haniaSignup, "function");
+  assert.equal(w.haniaSignup("builder"), "https://hania.ai/console/?plan=free&utm_source=partners&utm_medium=partner-site&utm_campaign=builder");
+});
+
+test("7. a valid ?ref code is passed through, a bad one is dropped", () => {
+  assert.equal(load("?ref=hamza-t").haniaSignup("marketing"), "https://hania.ai/console/?plan=free&utm_source=partners&utm_medium=partner-site&utm_campaign=marketing&ref=hamza-t");
+  assert.equal(load("?ref=%3Cscript%3E").haniaSignup("marketing"), "https://hania.ai/console/?plan=free&utm_source=partners&utm_medium=partner-site&utm_campaign=marketing");
+});
+
+test("6b. every page uses haniaSignup, no old ref=partners- links left", () => {
+  for (const f of ["index", "builder", "marketing"]) {
+    const html = readFileSync(new URL(`../site/${f}.html`, import.meta.url), "utf8");
+    assert.ok(!html.includes("ref=partners-"), f + " still has ref=partners-");
+    assert.ok(html.includes("haniaSignup("), f + " does not call haniaSignup");
+  }
+});

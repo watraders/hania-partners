@@ -3,10 +3,10 @@
 // lives only in the Worker secret HANIA_KEY, never in the page.
 const COLLECTION = "7fbbaaed-7f26-4004-ada9-447f0383d9e7";
 const ORIGINS = ["https://watraders.github.io", "https://hania-partners.netlify.app"];
-// Pages are served from the public repo watraders/hania-demo-pages, folder partners/.
-const SRC = "https://raw.githubusercontent.com/watraders/hania-demo-pages/claude/project-thread-vy0sm8/partners/";
+// Pages are served from this public repo, branch main, folder site/.
+export const SRC = "https://raw.githubusercontent.com/watraders/hania-partners/main/site/";
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml", ico: "image/x-icon" };
-async function page(req) {
+export async function page(req) {
   let p = new URL(req.url).pathname.replace(/^\/+/, "");
   if (p === "" ) p = "index.html";
   if (p.endsWith("/")) p += "index.html";
@@ -17,12 +17,15 @@ async function page(req) {
   const ext = p.split(".").pop().toLowerCase();
   return new Response(r.body, { status: 200, headers: { "Content-Type": TYPES[ext] || "application/octet-stream", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
 }
+// Personal signup link for an approved partner. Code: 3-32 chars, a-z 0-9 and "-".
+export const CODE_RE = /^[a-z0-9-]{3,32}$/;
+export const partnerLink = (code) => (CODE_RE.test(code) ? "https://hania.ai/console/?plan=free&ref=" + code : null);
 const API = "https://app.hania.ai/api/v1/collections/" + COLLECTION + "/items";
 const DOORS = ["builder", "marketing", "performance", "company"];
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const url = (v) => { const s = clip(v, 300); return /^https?:\/\/\S+$/i.test(s) ? s : (s ? "https://" + s.replace(/^\/+/, "") : ""); };
 
-async function handle(req, env) {
+export async function handle(req, env) {
   const HANIA_KEY = env.HANIA_KEY;
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   let d;
