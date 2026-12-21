@@ -12,3 +12,11 @@ window.haniaSignup=function(door){
   var ref=new URLSearchParams(location.search).get('ref');
   return ref&&/^[a-z0-9-]{3,32}$/.test(ref)?u+'&ref='+ref:u;
 };
+
+// Keep a partner's valid ?ref on links between the site's own pages, so the code survives a click.
+window.haniaKeepRef=function(links){
+  var ref=new URLSearchParams(location.search).get('ref');
+  if(!ref||!/^[a-z0-9-]{3,32}$/.test(ref))return;
+  for(var i=0;i<links.length;i++){var h=links[i].getAttribute('href');if(h&&!/[?&]ref=/.test(h))links[i].setAttribute('href',h+(h.indexOf('?')<0?'?':'&')+'ref='+ref);}
+};
+if(typeof document!=='undefined'&&document.querySelectorAll)window.haniaKeepRef(document.querySelectorAll('a[href$=".html"],a[href*=".html?"]'));

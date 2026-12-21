@@ -1,6 +1,8 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { handle, page, partnerLink, SRC } from "../worker/worker.js";
+import * as entry from "../worker/worker.js";
+import { handle, page, partnerLink, SRC } from "../worker/lib.js";
+const worker = entry.default;
 
 let calls;
 beforeEach(() => {
@@ -65,10 +67,22 @@ test("8. personal link uses a valid partner code only", () => {
   assert.equal(partnerLink("ab"), null);
   assert.equal(partnerLink("a".repeat(33)), null);
   assert.equal(partnerLink("x&utm_source=evil"), null);
+  assert.equal(partnerLink(undefined), null);
+  assert.equal(partnerLink(null), null);
 });
 
 test("api route answers CORS preflight", async () => {
   const r = await worker.fetch(new Request("https://w.test/api/apply", { method: "OPTIONS", headers: { Origin: "https://evil.test" } }), env);
   assert.equal(r.status, 204);
   assert.notEqual(r.headers.get("Access-Control-Allow-Origin"), "https://evil.test");
+});
+
+test("2b. terms version is set by the server, not the visitor", async () => {
+  await handle(post({ ...base, terms_accepted: true }), env);
+  await handle(post({ ...base, terms_accepted: true, terms_version: "9.9" }), env);
+  for (const c of calls) assert.equal(JSON.parse(c.opts.body).values.terms_version, "1.0");
+});
+
+test("worker entry exports only the default handler (Cloudflare entry module)", () => {
+  assert.deepEqual(Object.keys(entry), ["default"]);
 });

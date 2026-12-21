@@ -28,3 +28,20 @@ test("6b. every page uses haniaSignup, no old ref=partners- links left", () => {
     assert.ok(html.includes("haniaSignup("), f + " does not call haniaSignup");
   }
 });
+
+test("7b. a valid ?ref is kept on links between the site's pages", () => {
+  const mk = (h) => ({ h, getAttribute() { return this.h; }, setAttribute(_, v) { this.h = v; } });
+  const links = [mk("builder.html"), mk("marketing.html?track=ads"), mk("index.html")];
+  load("?ref=hamza-t").haniaKeepRef(links);
+  assert.deepEqual(links.map((l) => l.h), ["builder.html?ref=hamza-t", "marketing.html?track=ads&ref=hamza-t", "index.html?ref=hamza-t"]);
+  const bad = [mk("builder.html")];
+  load("?ref=%3Cx%3E").haniaKeepRef(bad);
+  assert.equal(bad[0].h, "builder.html");
+});
+
+test("3b. quiz result still renders if send.js is stale (Sign up call is guarded)", () => {
+  for (const f of ["builder", "marketing"]) {
+    const html = readFileSync(new URL(`../site/${f}.html`, import.meta.url), "utf8");
+    assert.ok(!/[^.]haniaSignup\(/.test(html.replace(/window\.haniaSignup\?haniaSignup\(/g, "")), f + " has an unguarded haniaSignup call");
+  }
+});
