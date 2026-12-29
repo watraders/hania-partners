@@ -67,3 +67,16 @@ Goal: apply the full builder-foundation kit (Waqas: same discipline for every bu
 | 5 | ref kept + Sign up tag | VERIFIED | on `/?ref=test-claude` 3 door links end ref=test-claude; company Sign up = `...utm_campaign=company&ref=test-claude`; plain page has no ref |
 | 6 | Width 375/1280 | NOT RUN LIVE | same committed files passed at 375/1280 on 21 Dec (evidence/index-375.png) |
 | 7 | Application email rule | NOT RUNNING | rule 9c02e465 still off; 4 real applications un-notified (Waqas told 30 Dec) |
+
+## 30 Dec 2026, 12:48 AM PKT (Claude): redirect deployed to the old copy
+- Waqas merged PR 1 (main = 675dc01). Deployed worker.js + lib.js from 675dc01 to "hania-partners" in the GloboSmart account; SHA-256 checked before upload (d744ee09..., ab39d3f7...). Bindings before: HANIA_KEY secret. After: HANIA_KEY secret (kept) + REDIRECT_TO plain_text. Modified 2026-12-29T19:47:54Z. Rollback = remove REDIRECT_TO.
+- Live: Chrome opened the old workers.dev address at /builder and landed on https://partners.hania.ai/builder ("Hania Builder Quiz"). VERIFIED.
+- Old-address form POST still saving: VERIFIED by test 10b only (sandbox can't reach workers.dev; a cross-origin browser POST can't be read).
+- Farhan's Worker still runs adcb78b lib.js (no REDIRECT_TO there, same behaviour). Left as is to touch his account no more than needed.
+- Application email rule fixed (email steps now send `body` + `method`) and switched on by Waqas; first email succeeded 19:44Z.
+- Found: footer placeholder "Privacy policy will be linked here before launch" live on 3 pages. Fix proposed, waiting for Waqas's go.
+
+## 30 Dec 2026, 12:55 AM PKT (Claude): privacy policy link (Waqas "go")
+- Placeholder "Privacy policy will be linked here before launch" was live on index, builder, marketing. Replaced with a link to https://hania.ai/legal/privacy/ (checked 30 Dec: 200, "Last updated: October 8, 2026"); added the same link to the terms footer.
+- Test 11 red first (evidence/tests-red-privacy-2026-12-30.txt: 18 pass, 1 fail), then 19 of 19 green. dup-scan clean. Review: copy only (Tier 2), static https link, no script or input change.
+- Gap: not checked whether that policy names partner applications; Farhan to add a line if wanted.

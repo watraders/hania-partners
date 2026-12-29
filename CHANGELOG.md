@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Footer on every page links the live Hania privacy policy (https://hania.ai/legal/privacy/); launch placeholder removed.
 - Live on https://partners.hania.ai (Worker in Farhan's Cloudflare account).
 - Old workers.dev address forwards pages (301, same path and query) via `REDIRECT_TO`; form posts still save.
 - Site and worker moved into their own repo.
