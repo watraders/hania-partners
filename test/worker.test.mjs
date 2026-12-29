@@ -86,3 +86,20 @@ test("2b. terms version is set by the server, not the visitor", async () => {
 test("worker entry exports only the default handler (Cloudflare entry module)", () => {
   assert.deepEqual(Object.keys(entry), ["default"]);
 });
+
+// 10. Old address forwards to the new one (21-29 Dec move to partners.hania.ai).
+test("10a. with REDIRECT_TO set, page requests get a 301 to the same path and query", async () => {
+  const r = await worker.fetch(new Request("https://old.test/builder?ref=abc-1"), { ...env, REDIRECT_TO: "https://partners.hania.ai" });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get("Location"), "https://partners.hania.ai/builder?ref=abc-1");
+  assert.equal(calls.length, 0);
+});
+test("10b. with REDIRECT_TO set, form posts still save (not redirected)", async () => {
+  const r = await worker.fetch(post({ ...base, terms_accepted: true }), { ...env, REDIRECT_TO: "https://partners.hania.ai" });
+  assert.equal(r.status, 200);
+  assert.equal(calls.length, 1);
+});
+test("10c. without REDIRECT_TO, pages are served as before", async () => {
+  const r = await worker.fetch(new Request("https://new.test/"), env);
+  assert.equal(r.status, 200);
+});

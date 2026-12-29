@@ -9,11 +9,11 @@ Single spec for this repo. Follows builder-foundation v1.16.
 
 **Who uses it:** agency owners and builders (partners), Waqas (approves applicants).
 
-**Out of scope (this build):** partner portal, commission math, webhooks, partners.hania.ai domain. Portal only after the first partner client pays.
+**Out of scope (this build):** partner portal, commission math, webhooks. Portal only after the first partner client pays.
 
 ## 2. Architecture
 - `site/`: static pages (index, builder, marketing, terms) and `send.js`.
-- `worker/worker.js` (entry, default export only) + `worker/lib.js` (all logic, tested): one Cloudflare Worker "hania-partners" (GloboSmart Services account, free plan).
+- `worker/worker.js` (entry, default export only) + `worker/lib.js` (all logic, tested): one Cloudflare Worker "hania-partners" in Farhan's account (f07368c1..., free plan) on https://partners.hania.ai (Workers Custom Domain, zone hania.ai). The old copy in the GloboSmart Services account (hania-partners.bargainhunt.workers.dev) runs the same code with plain variable `REDIRECT_TO=https://partners.hania.ai`, so its pages 301 to the same path and query; its `/api/apply` still saves.
   - `GET /...` serves `site/` files from this public repo on raw.githubusercontent.com, 300 s cache.
   - `POST /api/apply` saves the form to Hania collection 7fbbaaed (Partner applications) using Worker secret `HANIA_KEY`.
 - Hania stores any URL tags on a new workspace once, at signup (Hania code `internal/web/handlers/signup_attribution.go`, read-only, commit ea2cd6d).
@@ -28,6 +28,7 @@ Single spec for this repo. Follows builder-foundation v1.16.
 7. If the visitor arrived with `?ref=CODE` (a valid code), the Sign up button carries `ref=CODE` too, including after clicking between the site's pages.
 8. Personal link for an approved partner: `https://hania.ai/console/?plan=free&ref=CODE`. CODE is 3-32 chars, `a-z 0-9 -`, stored in the collection field `partner_code`.
 9. Live: all pages load at 390 px and 1280 px width.
+10. With `REDIRECT_TO` set, page requests answer 301 to `REDIRECT_TO` + same path and query; `POST /api/apply` is not redirected. Without it, pages are served as before.
 
 ### 2b. One pattern per area
 - One signup-link builder (`haniaSignup` in `site/send.js`), used by every Sign up button.
@@ -42,6 +43,7 @@ Single spec for this repo. Follows builder-foundation v1.16.
 | 21 Dec 2026 | `utm_source=partners` for site signups, `ref` kept for partner codes | `ref` must mean one partner only |
 | 21 Dec 2026 | Codes assigned by hand on approval | No portal until first paying partner client |
 | 21 Dec 2026 | Domain partners.hania.ai last | hania.ai DNS is in Farhan's account; ask him, never touch it |
+| 29 Dec 2026 | Live on partners.hania.ai: Worker recreated in Farhan's account; old workers.dev copy redirects | Farhan agreed (Waqas, 22 Dec); Custom Domain needs the zone in the same account (Cloudflare docs) |
 
 ## 3. Security
 - Tier 3 (personal data in the form). Tests first, shown failing then passing.

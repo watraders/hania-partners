@@ -30,3 +30,40 @@ Goal: apply the full builder-foundation kit (Waqas: same discipline for every bu
 | 5 | Hania keeps utm_* and ref on signup | VERIFIED (code read) / UNVERIFIED (live) | farhanahmed1/Hania ea2cd6d app/console/lib/attribution.js `urlAttribution`; live test pending, UNVERIFIED-REGISTER row 1 |
 | 6 | No secret in the repo | VERIFIED | worker reads `env.HANIA_KEY` only; CREDENTIALS.md names only |
 | 7 | Live site serves the new code | NOT YET | live worker still reads hania-demo-pages until `main` exists |
+
+## 21 Dec 2026, 6:05 PM PKT (Claude): deployed and live-checked
+- Waqas renamed the branch to `main` (GitHub: refs/heads/main = adcb78b).
+- Backup: live worker before deploy = baseline 148645c `worker/worker.js` (read via Cloudflare API content/v2). Rollback = redeploy that file.
+- Deployed worker.js + lib.js from commit adcb78b; SHA-256 checked against `git show` before upload (d744ee09..., 215637f9...); binding HANIA_KEY:secret_text kept. Modified 2026-12-21T13:05:23Z.
+
+### Live evidence table (https://hania-partners.bargainhunt.workers.dev)
+| # | Claim | Label | Evidence |
+|---|---|---|---|
+| 1 | Pages served from new repo | VERIFIED | `/`, `/builder`, `/marketing`, `/terms`, `/send.js` 200; send.js contains haniaKeepRef |
+| 2 | Bad paths 404 | VERIFIED | `/missing.html`, `/%2e%2e/x`, `/a..b.html` all 404 |
+| 3 | Unticked rejected | VERIFIED | POST builder without terms: `400 terms_required` |
+| 4 | Ticked saved, version set by server | VERIFIED | item c3e2f386 saved with terms_accepted true, terms_version "1.0" although "9.9" was sent; then trashed |
+| 5 | ref kept across pages | VERIFIED | on `/?ref=test-claude` all 3 door links end `ref=test-claude` |
+| 6 | Sign up tag | VERIFIED | company Sign up href = `...utm_source=partners&utm_medium=partner-site&utm_campaign=company&ref=test-claude` |
+| 7 | Phone + desktop width | VERIFIED (committed files served locally, Playwright) | 4 pages at 375 and 1280: no horizontal overflow, 0 JS errors; evidence/index-375.png, index-1280.png. Live-window resize in Chrome did not apply (window maximised) |
+| 8 | Test signup stores ref on workspace | UNVERIFIED | needs Waqas's yes (UNVERIFIED-REGISTER row 1) |
+| 9 | Application email rule | NOT RUNNING | rule 9c02e465 disabled since 13 Dec, so no emails went out for test items |
+
+## 30 Dec 2026, 12:45 AM PKT (Claude): move to partners.hania.ai + old-address redirect
+- Intent: Waqas asked to move the Worker, pages and quizzes to Farhan's Cloudflare account and go live on partners.hania.ai, "do not break or change anything else", full builder-foundation protocol.
+- Done before this commit (from main adcb78b, no code change): Worker "hania-partners" created in Farhan's account (f07368c1), SHA-256 of worker.js + lib.js checked before upload; Custom Domain partners.hania.ai attached (domain id 2f74f610..., Cloudflare made the DNS record and certificate); Waqas added secret HANIA_KEY. Nothing else in Farhan's account touched. Rollback = delete the custom domain and the Worker in Farhan's account; the GloboSmart copy is unchanged and still live.
+- This commit: contract 10, `REDIRECT_TO` plain variable makes the old workers.dev copy 301 pages to partners.hania.ai (same path and query); POST /api/apply is not redirected, so any open old page still saves.
+- Tests: 3 new (10a-c). Red: evidence/tests-red-redirect-2026-12-29.txt (17 pass, 1 fail: 10a). Green: 18 of 18. Negative control: redirect line removed, only 10a fails. dup-scan: 0 repeated blocks, 0 duplicate helpers.
+- Review pass 1 (matches PLAN): contract 10 added to PLAN 2a; AGENTS deploy target and live URL updated; CREDENTIALS names REDIRECT_TO (not a secret). Pass 2 (code): GET/HEAD only; REDIRECT_TO unset = old behaviour (10c). Security: redirect host comes only from the Worker variable, never from the request, so no open redirect; no new input reaches Hania.
+- Not done yet: deploy this commit to the GloboSmart copy with REDIRECT_TO (waits for Waqas to push and merge); 375/1280 width check on partners.hania.ai (same files as the 21 Dec Playwright check, live resize not run).
+
+### Live evidence table (https://partners.hania.ai, 29 Dec 19:3x UTC, Chrome same-origin fetch)
+| # | Claim | Label | Evidence |
+|---|---|---|---|
+| 1 | Pages served | VERIFIED | `/`, `/builder`, `/marketing`, `/terms`, `/send.js` 200; send.js contains haniaKeepRef |
+| 2 | Bad paths 404 | VERIFIED | `/missing.html`, `/%2e%2e/x`, `/a..b.html` 404 |
+| 3 | Unticked rejected | VERIFIED | `400 {"ok":false,"error":"terms_required"}`; empty POST 400 |
+| 4 | Ticked saved, version set by server | VERIFIED | item 9548c69f saved, terms_accepted true, terms_version "1.0" (sent "9.9"); trashed |
+| 5 | ref kept + Sign up tag | VERIFIED | on `/?ref=test-claude` 3 door links end ref=test-claude; company Sign up = `...utm_campaign=company&ref=test-claude`; plain page has no ref |
+| 6 | Width 375/1280 | NOT RUN LIVE | same committed files passed at 375/1280 on 21 Dec (evidence/index-375.png) |
+| 7 | Application email rule | NOT RUNNING | rule 9c02e465 still off; 4 real applications un-notified (Waqas told 30 Dec) |
