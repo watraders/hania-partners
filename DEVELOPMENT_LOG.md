@@ -48,3 +48,22 @@ Goal: apply the full builder-foundation kit (Waqas: same discipline for every bu
 | 7 | Phone + desktop width | VERIFIED (committed files served locally, Playwright) | 4 pages at 375 and 1280: no horizontal overflow, 0 JS errors; evidence/index-375.png, index-1280.png. Live-window resize in Chrome did not apply (window maximised) |
 | 8 | Test signup stores ref on workspace | UNVERIFIED | needs Waqas's yes (UNVERIFIED-REGISTER row 1) |
 | 9 | Application email rule | NOT RUNNING | rule 9c02e465 disabled since 13 Dec, so no emails went out for test items |
+
+## 30 Dec 2026, 12:45 AM PKT (Claude): move to partners.hania.ai + old-address redirect
+- Intent: Waqas asked to move the Worker, pages and quizzes to Farhan's Cloudflare account and go live on partners.hania.ai, "do not break or change anything else", full builder-foundation protocol.
+- Done before this commit (from main adcb78b, no code change): Worker "hania-partners" created in Farhan's account (f07368c1), SHA-256 of worker.js + lib.js checked before upload; Custom Domain partners.hania.ai attached (domain id 2f74f610..., Cloudflare made the DNS record and certificate); Waqas added secret HANIA_KEY. Nothing else in Farhan's account touched. Rollback = delete the custom domain and the Worker in Farhan's account; the GloboSmart copy is unchanged and still live.
+- This commit: contract 10, `REDIRECT_TO` plain variable makes the old workers.dev copy 301 pages to partners.hania.ai (same path and query); POST /api/apply is not redirected, so any open old page still saves.
+- Tests: 3 new (10a-c). Red: evidence/tests-red-redirect-2026-12-29.txt (17 pass, 1 fail: 10a). Green: 18 of 18. Negative control: redirect line removed, only 10a fails. dup-scan: 0 repeated blocks, 0 duplicate helpers.
+- Review pass 1 (matches PLAN): contract 10 added to PLAN 2a; AGENTS deploy target and live URL updated; CREDENTIALS names REDIRECT_TO (not a secret). Pass 2 (code): GET/HEAD only; REDIRECT_TO unset = old behaviour (10c). Security: redirect host comes only from the Worker variable, never from the request, so no open redirect; no new input reaches Hania.
+- Not done yet: deploy this commit to the GloboSmart copy with REDIRECT_TO (waits for Waqas to push and merge); 375/1280 width check on partners.hania.ai (same files as the 21 Dec Playwright check, live resize not run).
+
+### Live evidence table (https://partners.hania.ai, 29 Dec 19:3x UTC, Chrome same-origin fetch)
+| # | Claim | Label | Evidence |
+|---|---|---|---|
+| 1 | Pages served | VERIFIED | `/`, `/builder`, `/marketing`, `/terms`, `/send.js` 200; send.js contains haniaKeepRef |
+| 2 | Bad paths 404 | VERIFIED | `/missing.html`, `/%2e%2e/x`, `/a..b.html` 404 |
+| 3 | Unticked rejected | VERIFIED | `400 {"ok":false,"error":"terms_required"}`; empty POST 400 |
+| 4 | Ticked saved, version set by server | VERIFIED | item 9548c69f saved, terms_accepted true, terms_version "1.0" (sent "9.9"); trashed |
+| 5 | ref kept + Sign up tag | VERIFIED | on `/?ref=test-claude` 3 door links end ref=test-claude; company Sign up = `...utm_campaign=company&ref=test-claude`; plain page has no ref |
+| 6 | Width 375/1280 | NOT RUN LIVE | same committed files passed at 375/1280 on 21 Dec (evidence/index-375.png) |
+| 7 | Application email rule | NOT RUNNING | rule 9c02e465 still off; 4 real applications un-notified (Waqas told 30 Dec) |

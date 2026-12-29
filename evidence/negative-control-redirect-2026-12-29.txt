@@ -1,0 +1,3 @@
+not ok 16 - 10a. with REDIRECT_TO set, page requests get a 301 to the same path and query
+# pass 17
+# fail 1

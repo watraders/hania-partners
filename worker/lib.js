@@ -66,7 +66,10 @@ export async function handle(req, env) {
 
 export const handler = {
   async fetch(req, env) {
-    if (new URL(req.url).pathname !== "/api/apply") return req.method === "GET" || req.method === "HEAD" ? page(req) : new Response("Method not allowed", { status: 405 });
+    const u = new URL(req.url);
+    // REDIRECT_TO (plain Worker variable) is set only on the old workers.dev copy: pages forward to partners.hania.ai.
+    if (u.pathname !== "/api/apply" && env.REDIRECT_TO && (req.method === "GET" || req.method === "HEAD")) return Response.redirect(env.REDIRECT_TO + u.pathname + u.search, 301);
+    if (u.pathname !== "/api/apply") return req.method === "GET" || req.method === "HEAD" ? page(req) : new Response("Method not allowed", { status: 405 });
     const o = req.headers.get("Origin") || "";
     const cors = { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });

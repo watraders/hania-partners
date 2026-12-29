@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Live on https://partners.hania.ai (Worker in Farhan's Cloudflare account).
+- Old workers.dev address forwards pages (301, same path and query) via `REDIRECT_TO`; form posts still save.
 - Site and worker moved into their own repo.
 - Sign up buttons tag signups `utm_source=partners`, `utm_medium=partner-site`, `utm_campaign=<door>`.
 - A partner's `?ref=CODE` passes through to signup.
