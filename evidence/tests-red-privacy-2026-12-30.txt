@@ -1,0 +1,3 @@
+not ok 6 - 11. every page links the live privacy policy, no launch placeholder
+# pass 18
+# fail 1

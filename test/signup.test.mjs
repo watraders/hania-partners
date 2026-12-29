@@ -45,3 +45,11 @@ test("3b. quiz result still renders if send.js is stale (Sign up call is guarded
     assert.ok(!/[^.]haniaSignup\(/.test(html.replace(/window\.haniaSignup\?haniaSignup\(/g, "")), f + " has an unguarded haniaSignup call");
   }
 });
+
+test("11. every page links the live privacy policy, no launch placeholder", () => {
+  for (const f of ["index", "builder", "marketing", "terms"]) {
+    const html = readFileSync(new URL(`../site/${f}.html`, import.meta.url), "utf8");
+    assert.ok(!/before launch/i.test(html), f + " still has the privacy placeholder");
+    assert.ok(html.includes('href="https://hania.ai/legal/privacy/"'), f + " has no privacy policy link");
+  }
+});

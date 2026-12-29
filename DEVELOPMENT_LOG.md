@@ -75,3 +75,8 @@ Goal: apply the full builder-foundation kit (Waqas: same discipline for every bu
 - Farhan's Worker still runs adcb78b lib.js (no REDIRECT_TO there, same behaviour). Left as is to touch his account no more than needed.
 - Application email rule fixed (email steps now send `body` + `method`) and switched on by Waqas; first email succeeded 19:44Z.
 - Found: footer placeholder "Privacy policy will be linked here before launch" live on 3 pages. Fix proposed, waiting for Waqas's go.
+
+## 30 Dec 2026, 12:55 AM PKT (Claude): privacy policy link (Waqas "go")
+- Placeholder "Privacy policy will be linked here before launch" was live on index, builder, marketing. Replaced with a link to https://hania.ai/legal/privacy/ (checked 30 Dec: 200, "Last updated: October 8, 2026"); added the same link to the terms footer.
+- Test 11 red first (evidence/tests-red-privacy-2026-12-30.txt: 18 pass, 1 fail), then 19 of 19 green. dup-scan clean. Review: copy only (Tier 2), static https link, no script or input change.
+- Gap: not checked whether that policy names partner applications; Farhan to add a line if wanted.
